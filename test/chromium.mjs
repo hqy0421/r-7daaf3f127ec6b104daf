@@ -184,7 +184,16 @@ export async function openChromium() {
         const names = await readdir(downloads).catch(() => []);
         return names.find(name => !name.endsWith('.crdownload') && match(name));
       });
-      return path.join(downloads, file);
+      const downloadPath = path.join(downloads, file);
+      // 文件名出现后内容可能仍在刷新，等到读到非空文件
+      await until(async () => {
+        try {
+          return (await readFile(downloadPath)).length > 0;
+        } catch {
+          return null;
+        }
+      });
+      return downloadPath;
     }
     return {
       evaluate,

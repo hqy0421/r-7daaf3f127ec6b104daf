@@ -5,7 +5,6 @@ import { Drawing } from '../drawing/document.js';
 import { box, intersection } from '../drawing/geometry.js';
 import { Camera, chooseRuler } from '../view/camera.js';
 import { Measurement } from '../view/measurement.js';
-
 test('both engineering specimens have distinct local paper and stations', () => {
   const hall = createSpecimen('exchange');
   const gallery = createSpecimen('gallery');
@@ -49,6 +48,35 @@ test('camera zoom keeps the cursor point anchored inside the paper', () => {
   assert.ok(Math.abs(after.y - before.y) < 1e-8);
   assert.ok(chooseRuler(camera.zoom).pixels <= 112);
   assert.deepEqual(intersection(box(0, 0, 1, 1), box(1, 1, 2, 2)), null);
+});
+
+test('ruler ticks track nominal engineering millimeters at every zoom level', () => {
+  // 换热站图纸：6656 图面单位对应 832 mm，即 8 u/mm
+  const drawing = new Drawing(createSpecimen('exchange'));
+  assert.equal(drawing.unitsPerMillimeter, 8);
+  assert.equal(drawing.toMillimeters(6656), 832);
+  const gallery = new Drawing(createSpecimen('gallery'));
+  assert.equal(gallery.unitsPerMillimeter, 8);
+
+  // 标尺长度（屏幕像素）= 标称毫米 × 单位系数 × 倍率
+  const ruler = chooseRuler(0.5, 112, drawing.unitsPerMillimeter);
+  assert.ok(Math.abs(ruler.pixels - ruler.millimeters * 8 * 0.5) < 1e-9);
+  assert.ok(ruler.pixels <= 112);
+  assert.ok(ruler.millimeters > 0);
+
+  // 缩放只改变选取的刻度，标尺始终代表实物毫米，1·2·5 序列
+  const zoomedOut = chooseRuler(0.055, 112, 8);
+  const zoomedIn = chooseRuler(4, 112, 8);
+  assert.ok(zoomedOut.millimeters > zoomedIn.millimeters);
+  for (const value of [zoomedOut.millimeters, zoomedIn.millimeters, ruler.millimeters]) {
+    const leading = value / 10 ** Math.floor(Math.log10(value));
+    assert.ok([1, 2, 5].includes(Number(leading.toFixed(6))));
+  }
+
+  // 未提供换算系数时退回 1 u/mm，行为与纯图面单位一致
+  const fallback = chooseRuler(1);
+  assert.equal(fallback.millimeters, 100);
+  assert.equal(fallback.pixels, 100);
 });
 
 test('distance reports a preview until a valid second point is set', () => {

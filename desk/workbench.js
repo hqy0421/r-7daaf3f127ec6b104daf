@@ -165,7 +165,8 @@ export class Workbench {
     return {
       selected: this.selection(),
       plan: this.guide ? this.proof : null,
-      measurement: this.measurement
+      measurement: this.measurement,
+      unitsPerMm: this.drawing.unitsPerMillimeter
     };
   }
 

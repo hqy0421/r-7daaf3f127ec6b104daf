@@ -109,9 +109,14 @@ export class Camera {
   }
 }
 
-export function chooseRuler(zoom, width = 112) {
-  const ideal = width / zoom;
-  const power = 10 ** Math.floor(Math.log10(ideal));
-  const step = [5, 2, 1].find(value => value * power <= ideal) ?? 1;
-  return { units: step * power, pixels: step * power * zoom };
+// 选取在当前倍率下约 width 屏幕像素宽的 1·2·5 毫米刻度
+export function chooseRuler(zoom, width = 112, unitsPerMm = 1) {
+  const idealMm = width / zoom / unitsPerMm;
+  const power = 10 ** Math.floor(Math.log10(idealMm));
+  const step = [5, 2, 1].find(value => value * power <= idealMm) ?? 1;
+  const millimeters = step * power;
+  return {
+    millimeters,
+    pixels: millimeters * unitsPerMm * zoom
+  };
 }

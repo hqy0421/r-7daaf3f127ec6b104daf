@@ -1,4 +1,4 @@
-import { STOCKS } from '../proof/plan.js';
+import { STOCKS, expectedPixelSize } from '../proof/plan.js';
 import { inspectPng, inspectionSummary } from '../proof/inspection.js';
 import { element, panel, readout, select, setReadout } from './elements.js';
 import { InspectionPreview } from './inspection-preview.js';
@@ -19,10 +19,13 @@ function inspectionFields() {
 function expectation(stockValue, densityValue) {
   const stock = STOCKS.find(option => option.id === stockValue);
   const density = Number(densityValue);
-  const scale = Math.min(1, 4000 / (Math.max(stock.width, stock.height) * density));
+  const size = expectedPixelSize(stock, density);
+  // 与出图计划一致：触顶缩小时文件内实际密度等比降低
   return {
-    width: Math.round(stock.width * density * scale),
-    height: Math.round(stock.height * density * scale)
+    width: size.width,
+    height: size.height,
+    pxPerMm: density * size.factor,
+    stockMm: { width: stock.width, height: stock.height }
   };
 }
 

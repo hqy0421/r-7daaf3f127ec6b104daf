@@ -1,3 +1,5 @@
+import { withPhysicalDensity } from '../proof/png-phys.js';
+
 export function newSurface(width, height, backend = 'auto') {
   const canOffscreen = typeof OffscreenCanvas === 'function';
   const useOffscreen = backend !== 'dom' && canOffscreen;
@@ -34,17 +36,21 @@ export function resizeStage(canvas, camera) {
   return false;
 }
 
-export async function pngBlob(surface) {
-  if (typeof surface.canvas.convertToBlob === 'function') {
-    return surface.canvas.convertToBlob({ type: 'image/png' });
+export async function pngBlob(surface, phys = null) {
+  const encoded = typeof surface.canvas.convertToBlob === 'function'
+    ? await surface.canvas.convertToBlob({ type: 'image/png' })
+    : await new Promise((resolve, reject) => {
+      surface.canvas.toBlob(blob => {
+        if (blob) {
+          resolve(blob);
+        } else {
+          reject(new Error('Canvas 未能编码 PNG'));
+        }
+      }, 'image/png');
+    });
+  if (!phys) {
+    return encoded;
   }
-  return new Promise((resolve, reject) => {
-    surface.canvas.toBlob(blob => {
-      if (blob) {
-        resolve(blob);
-      } else {
-        reject(new Error('Canvas 未能编码 PNG'));
-      }
-    }, 'image/png');
-  });
+  const declared = withPhysicalDensity(new Uint8Array(await encoded.arrayBuffer()), phys);
+  return new Blob([declared], { type: 'image/png' });
 }

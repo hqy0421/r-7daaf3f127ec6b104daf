@@ -27,6 +27,15 @@ export class Drawing {
     return centerOf(this.paper);
   }
 
+  // 图面单位到工程图标称毫米的换算系数（单位/毫米）
+  get unitsPerMillimeter() {
+    return this.paper.width / this.specimen.millimeters.width;
+  }
+
+  toMillimeters(units) {
+    return units / this.unitsPerMillimeter;
+  }
+
   move(id, dx, dy) {
     const object = this.index.get(id);
     if (!object?.editable) {

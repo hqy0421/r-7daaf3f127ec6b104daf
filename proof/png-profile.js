@@ -74,3 +74,22 @@ export function densityLabel(density) {
   }
   return (density.x / 1000).toFixed(2) + ' × ' + (density.y / 1000).toFixed(2) + ' px/mm';
 }
+
+// 由文件头像素尺寸和 pHYs 密度推算声明的实物毫米尺寸
+export function physicalMillimeters(header, density) {
+  if (!density || density.unit !== 'meter' || density.x <= 0 || density.y <= 0) {
+    return null;
+  }
+  return {
+    width: header.width / density.x * 1000,
+    height: header.height / density.y * 1000
+  };
+}
+
+export function physicalSizeLabel(sizeMm) {
+  if (!sizeMm) {
+    return '未声明';
+  }
+  const rounded = value => (Math.round(value * 10) / 10).toLocaleString('zh-CN');
+  return rounded(sizeMm.width) + ' × ' + rounded(sizeMm.height) + ' mm';
+}

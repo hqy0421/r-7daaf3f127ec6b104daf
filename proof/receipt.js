@@ -28,12 +28,24 @@ export function makeReceipt(drawing, plan, result, selected) {
       name: basename(drawing, plan) + '.png',
       width: plan.width,
       height: plan.height,
-      bytes: result.blob.size
+      bytes: result.blob.size,
+      physical: {
+        pxPerMmX: round(plan.phys.x / 1000, 3),
+        pxPerMmY: round(plan.phys.y / 1000, 3),
+        unit: 'meter',
+        declaredMm: {
+          width: round(plan.width / (plan.phys.x / 1000)),
+          height: round(plan.height / (plan.phys.y / 1000))
+        }
+      }
     },
     paper: {
       stock: plan.stock.id,
       widthMm: plan.stock.width,
       heightMm: plan.stock.height,
+      requestedPxPerMm: plan.density,
+      effectivePxPerMm: round(plan.effectiveDensity, 3),
+      reduced: plan.reduced,
       crop: paperRect(plan.crop),
       scope: plan.scope,
       object: selected?.id ?? null

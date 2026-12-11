@@ -56,7 +56,7 @@ export async function printProof(drawing, plan) {
     const objects = clipAndPaint(context, drawing, plan);
     drawRegistration(context, plan);
     const painted = performance.now();
-    const blob = await pngBlob(surface);
+    const blob = await pngBlob(surface, plan.phys);
     return {
       blob,
       rasterWork: {

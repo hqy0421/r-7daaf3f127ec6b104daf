@@ -125,12 +125,15 @@ export function renderPlan(sidebar, plan) {
   const crop = plan.crop;
   const location = Math.round(crop.x) + ', ' + Math.round(crop.y);
   const extent = Math.round(crop.width) + ' × ' + Math.round(crop.height);
+  const densityText = plan.reduced
+    ? '所选 ' + plan.density + '，文件内 ' + plan.effectiveDensity.toFixed(2) + ' px/mm（按单边像素上限等比降低）'
+    : plan.density + ' px/mm（写入 PNG 文件）';
   setReadout(sidebar.paper.plan, [
     ['纸面', plan.stock.width + ' × ' + plan.stock.height + ' mm'],
     ['图像', plan.width + ' × ' + plan.height + ' px'],
+    ['实物密度', densityText],
     ['图面裁域', location + ' / ' + extent + ' u'],
-    ['拼版画布估计', bytesText(plan.bytes)],
-    ...(plan.reduced ? [['密度', '按单边像素上限缩放']] : [])
+    ['拼版画布估计', bytesText(plan.bytes)]
   ]);
 }
 

@@ -13,7 +13,9 @@ export const SCOPES = [
 ];
 
 const MIN_CROP = 40;
-const MAX_SIDE = 4000;
+export const MAX_SIDE = 4000;
+// px/mm 换算为 PNG pHYs 所需的 px/m
+const PX_PER_M_PER_PX_PER_MM = 1000;
 
 function fitInside(rect, aspect, paper) {
   let width = Math.max(rect.width, Math.max(rect.height, MIN_CROP) * aspect, MIN_CROP);
@@ -42,15 +44,32 @@ function scopeArea(scope, paper, viewport, object) {
   return intersection(viewport, paper) ?? paper;
 }
 
-function proofDimensions(stock, density) {
-  const width = stock.width * density;
-  const height = stock.height * density;
-  const factor = Math.min(1, MAX_SIDE / Math.max(width, height));
+// 交付复核侧按相同规则推算期望像素尺寸
+export function expectedPixelSize(stock, density) {
+  const factor = Math.min(1, MAX_SIDE / (Math.max(stock.width, stock.height) * density));
   return {
-    width: Math.round(width * factor),
-    height: Math.round(height * factor),
+    width: Math.round(stock.width * density * factor),
+    height: Math.round(stock.height * density * factor),
+    factor
+  };
+}
+
+function proofDimensions(stock, density) {
+  const expected = expectedPixelSize(stock, density);
+  const factor = expected.factor;
+  // 触顶缩小时写入文件的密度按实际像素数等比降低，保证纸面仍按标称毫米输出
+  const effectivePxPerMm = density * factor;
+  return {
+    width: expected.width,
+    height: expected.height,
     density,
-    reduced: factor < 1
+    reduced: factor < 1,
+    effectiveDensity: effectivePxPerMm,
+    phys: {
+      x: Math.round(effectivePxPerMm * PX_PER_M_PER_PX_PER_MM),
+      y: Math.round(effectivePxPerMm * PX_PER_M_PER_PX_PER_MM),
+      unit: 1
+    }
   };
 }
 

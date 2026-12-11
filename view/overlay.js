@@ -82,15 +82,25 @@ export function drawMeasurement(context, camera, state) {
   context.restore();
 }
 
-export function drawRuler(context, camera) {
+function rulerLabel(millimeters) {
+  if (millimeters >= 1000) {
+    return (millimeters / 1000).toLocaleString('zh-CN') + ' m';
+  }
+  if (Number.isInteger(millimeters)) {
+    return millimeters + ' mm';
+  }
+  return millimeters.toFixed(1) + ' mm';
+}
+
+export function drawRuler(context, camera, unitsPerMm) {
   if (camera.width < 180 || camera.height < 105) {
     return;
   }
-  const ruler = chooseRuler(camera.zoom);
+  const ruler = chooseRuler(camera.zoom, 112, unitsPerMm);
   const x = 18;
   const y = camera.height - 23;
   context.save();
-  const text = ruler.units + ' u';
+  const text = rulerLabel(ruler.millimeters);
   context.fillStyle = '#fffdf5';
   context.fillRect(x - 7, y - 21, ruler.pixels + 27, 32);
   context.fillStyle = '#3e5255';
@@ -111,5 +121,5 @@ export function drawOverlay(context, camera, overlay) {
   drawSelection(context, camera, overlay.selected);
   drawProofGuide(context, camera, overlay.plan);
   drawMeasurement(context, camera, overlay.measurement);
-  drawRuler(context, camera);
+  drawRuler(context, camera, overlay.unitsPerMm ?? 1);
 }
